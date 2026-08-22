@@ -5,7 +5,7 @@
 ## Installation
 
 ```bash
-composer require phpcolor/pico-colors:^2.0
+composer require phpcolor/pico-colors:^1.0
 ```
 
 The package works standalone. Install `phpcolor/phpcolor` only when using `palette()`:

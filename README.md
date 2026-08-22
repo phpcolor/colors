@@ -7,7 +7,7 @@
 Install every palette package through the monorepo package:
 
 ```bash
-composer require phpcolor/colors:^2.0
+composer require phpcolor/colors:^1.0
 ```
 
 Each package also remains available independently.

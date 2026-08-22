@@ -5,7 +5,7 @@ This package provides access to the Open Color palette, an open-source color sch
 ## Installation
 
 ```bash
-composer require phpcolor/open-color:^2.0
+composer require phpcolor/open-color:^1.0
 ```
 
 The package works standalone. Install `phpcolor/phpcolor` only when using `palette()`:

@@ -5,7 +5,7 @@ This package provides access to the Material Design color palette, Google's desi
 ## Installation
 
 ```bash
-composer require phpcolor/material-colors:^2.0
+composer require phpcolor/material-colors:^1.0
 ```
 
 The package works standalone. Install `phpcolor/phpcolor` only when using `palette()`:

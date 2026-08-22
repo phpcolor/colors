@@ -5,7 +5,7 @@
 ## Installation
 
 ```bash
-composer require phpcolor/primer-colors:^2.0
+composer require phpcolor/primer-colors:^1.0
 ```
 
 The package works standalone. Install `phpcolor/phpcolor` only when using `palette()`:
@@ -90,5 +90,4 @@ The colors listed in this project are based on the colors used by [Primer](https
 ## License
 
 This [PHPColor](https://phpcolor.dev) package is released under the [MIT license](LICENSE).
-
 
