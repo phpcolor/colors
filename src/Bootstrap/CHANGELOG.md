@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 - Unreleased
+## 1.0.0 - 2026-08-22
 
 - Add `BootstrapColors::palette()` to get a `ColorPaletteInterface` (requires `phpcolor/phpcolor`).
 
