@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PhpColor\Colors\Tests\Pico;
 
+use PhpColor\Color\Palette\ColorPaletteInterface;
 use PhpColor\Colors\Pico\PicoColors;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -25,7 +26,6 @@ class PicoColorsTest extends TestCase
         $colors = PicoColors::colors();
         $colorNames = $colors->getNames();
 
-        self::assertIsArray($colorNames);
         self::assertCount(20, $colorNames);
         self::assertContains('violet', $colorNames);
         self::assertContains('slate', $colorNames);
@@ -36,7 +36,6 @@ class PicoColorsTest extends TestCase
         $colors = PicoColors::colors();
         $shades = $colors->getShades('amber');
 
-        self::assertIsArray($shades);
         self::assertCount(19, $shades);
         self::assertContains(50, $shades);
         self::assertContains(250, $shades);
@@ -59,6 +58,23 @@ class PicoColorsTest extends TestCase
         self::assertFalse($colors->has('unknown'));
     }
 
+    public function testPalette(): void
+    {
+        $palette = PicoColors::colors()->palette('azure');
+
+        self::assertInstanceOf(ColorPaletteInterface::class, $palette);
+        self::assertSame('#017fc0', $palette->get(500)->toHex());
+        self::assertSame(19, $palette->count());
+    }
+
+    public function testPaletteRejectsUnknownColor(): void
+    {
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The color "unknown" does not exist.');
+
+        PicoColors::colors()->palette('unknown');
+    }
+
     public function testGetColor(): void
     {
         $colors = PicoColors::colors();
@@ -66,7 +82,6 @@ class PicoColorsTest extends TestCase
         self::assertTrue($colors->has('red'));
         self::assertStringStartsWith('#', $colors->get('red'));
 
-        self::assertIsString($colors->red);
         self::assertStringStartsWith('#', $colors->red);
     }
 
@@ -81,17 +96,16 @@ class PicoColorsTest extends TestCase
     {
         $colors = PicoColors::colors();
         self::expectException(\InvalidArgumentException::class);
-        $colors->get('gray', 1000);
+        $colors->get('slate', 1000);
     }
 
     public function testIterator(): void
     {
         $colors = PicoColors::colors();
-        foreach ($colors as $name => $color) {
-            self::assertIsString($name);
-            self::assertIsArray($color);
-            break;
-        }
+        $iterated = iterator_to_array($colors);
+
+        self::assertSame($colors->getNames(), array_keys($iterated));
+        self::assertSame($colors->get('azure', 500), $iterated['azure'][500]);
     }
 
     public function testCallColor(): void
@@ -111,6 +125,17 @@ class PicoColorsTest extends TestCase
          * @phpstan-ignore-next-line
          */
         $colors->unknown();
+    }
+
+    public function testCallRejectsInvalidShadeType(): void
+    {
+        $colors = PicoColors::colors();
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The first argument of "red" must be an integer, "string" given.');
+        /*
+         * @phpstan-ignore-next-line
+         */
+        $colors->red('500');
     }
 
     public function testSetColor(): void

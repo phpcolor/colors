@@ -9,5 +9,16 @@
     <include>
       <directory>src</directory>
     </include>
+    <exclude>
+      <directory>src/Apple/Resources</directory>
+      <directory>src/Bootstrap/Resources</directory>
+      <directory>src/Dracula/Resources</directory>
+      <directory>src/Material/Resources</directory>
+      <directory>src/Nord/Resources</directory>
+      <directory>src/OpenColor/Resources</directory>
+      <directory>src/Pico/Resources</directory>
+      <directory>src/Primer/Resources</directory>
+      <directory>src/Tailwind/Resources</directory>
+    </exclude>
   </source>
 </phpunit>

@@ -5,7 +5,13 @@ This package provides access to the Dracula color palette, a dark theme for code
 ## Installation
 
 ```bash
-composer require phpcolor/dracula-colors
+composer require phpcolor/dracula-colors:^2.0
+```
+
+The package works standalone. Install `phpcolor/phpcolor` only when using `palette()`:
+
+```bash
+composer require phpcolor/phpcolor
 ```
 
 ## Usage
@@ -40,6 +46,20 @@ $colors = Dracula::colors();
 echo $colors->purple;             // #BD93F9
 echo $colors->get('cyan');        // #8BE9FD
 ```
+
+### PHPColor Palette
+
+```php
+use PhpColor\Color\Palette\ColorPaletteInterface;
+use PhpColor\Colors\Dracula\DraculaColors as Dracula;
+
+$palette = Dracula::colors()->palette();
+assert($palette instanceof ColorPaletteInterface);
+
+echo $palette->get('purple')->toHex(); // #bd93f9
+```
+
+Calling `palette()` without `phpcolor/phpcolor` installed throws a `LogicException` with the installation command.
 
 ## Credits
 

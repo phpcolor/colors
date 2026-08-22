@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace PhpColor\Colors\OpenColor;
 
+use PhpColor\Color\Palette\ColorPalette;
+use PhpColor\Color\Palette\ColorPaletteInterface;
+
 /**
  * @method string gray(int $shade = 5)
  * @method string red(int $shade = 5)
@@ -89,6 +92,20 @@ final class OpenColorColors extends \stdClass implements \IteratorAggregate, \Co
     public function has(string $name): bool
     {
         return array_key_exists($name, $this->colors);
+    }
+
+    public function palette(string $name): ColorPaletteInterface
+    {
+        if (!class_exists(ColorPalette::class)) {
+            throw new \LogicException('The palette() method requires phpcolor/phpcolor. Install it with "composer require phpcolor/phpcolor".');
+        }
+        if (!$this->has($name)) {
+            throw new \InvalidArgumentException(sprintf('The color "%s" does not exist.', $name));
+        }
+
+        $colors = $this->colors[$name];
+
+        return ColorPalette::parse(is_array($colors) ? $colors : [$name => $colors]);
     }
 
     public function count(): int

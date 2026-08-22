@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PhpColor\Colors\Tests\Dracula;
 
+use PhpColor\Color\Palette\ColorPaletteInterface;
 use PhpColor\Colors\Dracula\DraculaColors;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -60,8 +61,16 @@ class DraculaColorsTest extends TestCase
 
         self::assertTrue($colors->has('purple'));
         self::assertStringStartsWith('#', $colors->get('purple'));
-        self::assertIsString($colors->purple);
         self::assertStringStartsWith('#', $colors->purple);
+    }
+
+    public function testPalette(): void
+    {
+        $palette = DraculaColors::colors()->palette();
+
+        self::assertInstanceOf(ColorPaletteInterface::class, $palette);
+        self::assertSame('#bd93f9', $palette->get('purple')->toHex());
+        self::assertSame(11, $palette->count());
     }
 
     public function testGetUnknownColor(): void

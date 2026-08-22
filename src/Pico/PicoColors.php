@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace PhpColor\Colors\Pico;
 
+use PhpColor\Color\Palette\ColorPalette;
+use PhpColor\Color\Palette\ColorPaletteInterface;
+
 /**
  * @method string red(int $shade = 500)
  * @method string pink(int $shade = 500)
@@ -87,6 +90,18 @@ final class PicoColors extends \stdClass implements \IteratorAggregate, \Countab
     public function has(string $name): bool
     {
         return \in_array($name, $this->getNames(), true);
+    }
+
+    public function palette(string $name): ColorPaletteInterface
+    {
+        if (!class_exists(ColorPalette::class)) {
+            throw new \LogicException('The palette() method requires phpcolor/phpcolor. Install it with "composer require phpcolor/phpcolor".');
+        }
+        if (!$this->has($name)) {
+            throw new \InvalidArgumentException(sprintf('The color "%s" does not exist.', $name));
+        }
+
+        return ColorPalette::parse($this->colors[$name]);
     }
 
     /**
