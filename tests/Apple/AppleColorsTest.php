@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PhpColor\Colors\Tests\Apple;
 
+use PhpColor\Color\Palette\ColorPaletteInterface;
 use PhpColor\Colors\Apple\AppleColors;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,6 +22,12 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(AppleColors::class)]
 class AppleColorsTest extends TestCase
 {
+    protected function tearDown(): void
+    {
+        $files = new \ReflectionProperty(AppleColors::class, 'files');
+        $files->setValue(null, []);
+    }
+
     #[DataProvider('provideColorPalettes')]
     public function testCount(callable $provider): void
     {
@@ -75,14 +82,60 @@ class AppleColorsTest extends TestCase
         }
     }
 
+    public function testPalette(): void
+    {
+        $palette = AppleColors::iOS()->palette();
+
+        self::assertInstanceOf(ColorPaletteInterface::class, $palette);
+        self::assertSame('#ff3b30', $palette->get('red')->toHex());
+        self::assertSame(13, $palette->count());
+    }
+
     public function testGetter(): void
     {
         $colors = AppleColors::tvOS();
 
         self::assertTrue($colors->has('red'));
         self::assertStringStartsWith('#', $colors->get('red'));
-        self::assertIsString($colors->red);
         self::assertStringStartsWith('#', $colors->red);
+    }
+
+    public function testUnknownTheme(): void
+    {
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The theme "sepia" does not exist.');
+
+        AppleColors::iOS('sepia');
+    }
+
+    public function testMissingThemeData(): void
+    {
+        $files = new \ReflectionProperty(AppleColors::class, 'files');
+        $files->setValue(null, ['iOS' => []]);
+
+        self::expectException(\RuntimeException::class);
+        self::expectExceptionMessage('Theme "light" not found in file "iOS".');
+
+        AppleColors::iOS();
+    }
+
+    public function testInvalidPaletteData(): void
+    {
+        $files = new \ReflectionProperty(AppleColors::class, 'files');
+        $files->setValue(null, ['visionOS' => 'invalid']);
+
+        self::expectException(\RuntimeException::class);
+        self::expectExceptionMessage('Invalid data structure in file "visionOS".');
+
+        AppleColors::visionOS();
+    }
+
+    public function testUnknownColor(): void
+    {
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The color "unknown" does not exist.');
+
+        AppleColors::iOS()->get('unknown');
     }
 
     public function testSetter(): void

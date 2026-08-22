@@ -5,7 +5,13 @@
 ## Installation
 
 ```bash
-composer require phpcolor/bootstrap-colors
+composer require phpcolor/bootstrap-colors:^1.0
+```
+
+The package works standalone. Install `phpcolor/phpcolor` only when using `palette()`:
+
+```bash
+composer require phpcolor/phpcolor
 ```
 
 ## Usage
@@ -13,7 +19,7 @@ composer require phpcolor/bootstrap-colors
 ### Color names
 
 ```php
-use PhpColor\Colors\Bootstrap\PicoColors as Bootstrap;
+use PhpColor\Colors\Bootstrap\BootstrapColors as Bootstrap;
 
 $colors = Bootstrap::colors();
 
@@ -25,7 +31,7 @@ $names = $colors->getNames();
 ### Color shades
 
 ```php
-use PhpColor\Colors\Bootstrap\PicoColors as Bootstrap;
+use PhpColor\Colors\Bootstrap\BootstrapColors as Bootstrap;
 
 $colors = Bootstrap::colors();
 
@@ -36,17 +42,31 @@ $shades = $colors->getShades();
 ### Color values
 
 ```php
-use PhpColor\Colors\Bootstrap\PicoColors as Bootstrap;
+use PhpColor\Colors\Bootstrap\BootstrapColors as Bootstrap;
 
 $colors = Bootstrap::colors();
 
-echo $colors->teal;             // #14b8a6       
-echo $colors->teal();           // #14b8a6
-echo $colors->teal(500)         // #14b8a6
+echo $colors->teal;             // #20C997
+echo $colors->teal();           // #20C997
+echo $colors->teal(500);        // #20C997
 
-echo $colors->get('teal');      // #14b8a6
-echo $colors->get('teal', 500); // #14b8a6
+echo $colors->get('teal');      // #20C997
+echo $colors->get('teal', 500); // #20C997
 ```
+
+### PHPColor palette
+
+```php
+use PhpColor\Color\Palette\ColorPaletteInterface;
+use PhpColor\Colors\Bootstrap\BootstrapColors as Bootstrap;
+
+$palette = Bootstrap::colors()->palette('blue');
+assert($palette instanceof ColorPaletteInterface);
+
+echo $palette->get(500)->toHex(); // #0d6efd
+```
+
+Calling `palette()` without `phpcolor/phpcolor` installed throws a `LogicException` with the installation command.
 
 ---
 

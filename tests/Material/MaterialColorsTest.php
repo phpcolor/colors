@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PhpColor\Colors\Tests\Material;
 
+use PhpColor\Color\Palette\ColorPaletteInterface;
 use PhpColor\Colors\Material\MaterialColors;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -25,7 +26,6 @@ class MaterialColorsTest extends TestCase
         $colors = MaterialColors::colors();
         $colorNames = $colors->getNames();
 
-        self::assertIsArray($colorNames);
         self::assertCount(19, $colorNames);
         self::assertContains('red', $colorNames);
         self::assertContains('blue', $colorNames);
@@ -37,7 +37,6 @@ class MaterialColorsTest extends TestCase
         $colors = MaterialColors::colors();
         $shades = $colors->getShades('red');
 
-        self::assertIsArray($shades);
         self::assertCount(14, $shades);
         self::assertContains(50, $shades);
         self::assertContains(500, $shades);
@@ -62,6 +61,23 @@ class MaterialColorsTest extends TestCase
         self::assertFalse($colors->has('unknown'));
     }
 
+    public function testPalette(): void
+    {
+        $palette = MaterialColors::colors()->palette('red');
+
+        self::assertInstanceOf(ColorPaletteInterface::class, $palette);
+        self::assertSame('#d50000', $palette->get('A700')->toHex());
+        self::assertSame(14, $palette->count());
+    }
+
+    public function testPaletteRejectsUnknownColor(): void
+    {
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The color "unknown" does not exist.');
+
+        MaterialColors::colors()->palette('unknown');
+    }
+
     public function testGetColor(): void
     {
         $colors = MaterialColors::colors();
@@ -69,7 +85,6 @@ class MaterialColorsTest extends TestCase
         self::assertTrue($colors->has('red'));
         self::assertStringStartsWith('#', $colors->get('red'));
 
-        self::assertIsString($colors->red);
         self::assertStringStartsWith('#', $colors->red);
     }
 
@@ -107,11 +122,10 @@ class MaterialColorsTest extends TestCase
     public function testIterator(): void
     {
         $colors = MaterialColors::colors();
-        foreach ($colors as $name => $color) {
-            self::assertIsString($name);
-            self::assertIsArray($color);
-            break;
-        }
+        $iterated = iterator_to_array($colors);
+
+        self::assertSame($colors->getNames(), array_keys($iterated));
+        self::assertSame($colors->get('red', 'A700'), $iterated['red']['A700']);
     }
 
     public function testCallColor(): void
@@ -132,6 +146,17 @@ class MaterialColorsTest extends TestCase
          * @phpstan-ignore-next-line
          */
         $colors->unknown();
+    }
+
+    public function testCallRejectsInvalidShadeType(): void
+    {
+        $colors = MaterialColors::colors();
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The first argument of "red" must be an integer or string, "array" given.');
+        /*
+         * @phpstan-ignore-next-line
+         */
+        $colors->red([]);
     }
 
     public function testSetColor(): void

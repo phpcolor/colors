@@ -5,7 +5,13 @@
 ## Installation
 
 ```bash
-composer require phpcolor/primer-colors
+composer require phpcolor/primer-colors:^1.0
+```
+
+The package works standalone. Install `phpcolor/phpcolor` only when using `palette()`:
+
+```bash
+composer require phpcolor/phpcolor
 ```
 
 ## Usage
@@ -51,13 +57,27 @@ use PhpColor\Colors\Primer\PrimerColors as Primer;
 
 $colors = Primer::colors();
 
-echo $colors->coral;           // #C4432B       
+echo $colors->coral;           // #C4432B
 echo $colors->coral();         // #C4432B
-echo $colors->coral(5)         // #C4432B
+echo $colors->coral(5);        // #C4432B
 
 echo $colors->get('coral');    // #C4432B
 echo $colors->get('coral', 5); // #C4432B
 ```
+
+### PHPColor palette
+
+```php
+use PhpColor\Color\Palette\ColorPaletteInterface;
+use PhpColor\Colors\Primer\PrimerColors as Primer;
+
+$palette = Primer::colors('dark')->palette('coral');
+assert($palette instanceof ColorPaletteInterface);
+
+echo $palette->get(5)->toHex(); // #cf462d
+```
+
+Calling `palette()` without `phpcolor/phpcolor` installed throws a `LogicException` with the installation command.
 
 ---
 
@@ -70,8 +90,4 @@ The colors listed in this project are based on the colors used by [Primer](https
 ## License
 
 This [PHPColor](https://phpcolor.dev) package is released under the [MIT license](LICENSE).
-
-
-
-
 

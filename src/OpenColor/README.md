@@ -5,7 +5,13 @@ This package provides access to the Open Color palette, an open-source color sch
 ## Installation
 
 ```bash
-composer require phpcolor/open-color
+composer require phpcolor/open-color:^1.0
+```
+
+The package works standalone. Install `phpcolor/phpcolor` only when using `palette()`:
+
+```bash
+composer require phpcolor/phpcolor
 ```
 
 ## Usage
@@ -62,6 +68,27 @@ echo $colors->get('red', 9);       // #C92A2A
 echo $colors->white;               // #FFFFFF
 echo $colors->black;               // #000000
 ```
+
+### PHPColor Palette
+
+```php
+use PhpColor\Color\Palette\ColorPaletteInterface;
+use PhpColor\Colors\OpenColor\OpenColorColors as OpenColor;
+
+$palette = OpenColor::colors()->palette('blue');
+assert($palette instanceof ColorPaletteInterface);
+
+echo $palette->get(5)->toHex(); // #339af0
+```
+
+Colors without shades also return a one-color palette:
+
+```php
+$white = OpenColor::colors()->palette('white');
+echo $white->get('white')->toHex(); // #ffffff
+```
+
+Calling `palette()` without `phpcolor/phpcolor` installed throws a `LogicException` with the installation command.
 
 ## Credits
 

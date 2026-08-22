@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PhpColor\Colors\Tests\Primer;
 
+use PhpColor\Color\Palette\ColorPaletteInterface;
 use PhpColor\Colors\Primer\PrimerColors;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -24,10 +25,17 @@ class PrimerColorsTest extends TestCase
     {
         $themes = PrimerColors::themes();
 
-        self::assertIsArray($themes);
         self::assertCount(2, $themes);
         self::assertContains('light', $themes);
         self::assertContains('dark', $themes);
+    }
+
+    public function testRejectsUnknownTheme(): void
+    {
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The theme "sepia" does not exist.');
+
+        PrimerColors::colors('sepia');
     }
 
     public function testGetColorNames(): void
@@ -35,7 +43,6 @@ class PrimerColorsTest extends TestCase
         $colors = PrimerColors::colors();
         $colorNames = $colors->getNames();
 
-        self::assertIsArray($colorNames);
         self::assertCount(9, $colorNames);
         self::assertContains('coral', $colorNames);
         self::assertContains('gray', $colorNames);
@@ -46,7 +53,6 @@ class PrimerColorsTest extends TestCase
         $colors = PrimerColors::colors();
         $shades = $colors->getShades('gray');
 
-        self::assertIsArray($shades);
         self::assertCount(10, $shades);
         self::assertEquals(range(0, 9), $shades);
     }
@@ -66,6 +72,23 @@ class PrimerColorsTest extends TestCase
         self::assertFalse($colors->has('unknown'));
     }
 
+    public function testPalette(): void
+    {
+        $palette = PrimerColors::colors()->palette('coral');
+
+        self::assertInstanceOf(ColorPaletteInterface::class, $palette);
+        self::assertSame('#c4432b', $palette->get(5)->toHex());
+        self::assertSame(10, $palette->count());
+    }
+
+    public function testPaletteRejectsUnknownColor(): void
+    {
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The color "unknown" does not exist.');
+
+        PrimerColors::colors()->palette('unknown');
+    }
+
     public function testGetColor(): void
     {
         $colors = PrimerColors::colors();
@@ -73,7 +96,6 @@ class PrimerColorsTest extends TestCase
         self::assertTrue($colors->has('red'));
         self::assertStringStartsWith('#', $colors->get('red'));
 
-        self::assertIsString($colors->red);
         self::assertStringStartsWith('#', $colors->red);
     }
 
@@ -94,11 +116,10 @@ class PrimerColorsTest extends TestCase
     public function testIterator(): void
     {
         $colors = PrimerColors::colors();
-        foreach ($colors as $name => $color) {
-            self::assertIsString($name);
-            self::assertIsArray($color);
-            break;
-        }
+        $iterated = iterator_to_array($colors);
+
+        self::assertSame($colors->getNames(), array_keys($iterated));
+        self::assertSame($colors->get('coral', 5), $iterated['coral'][5]);
     }
 
     public function testCallColor(): void
@@ -118,6 +139,17 @@ class PrimerColorsTest extends TestCase
          * @phpstan-ignore-next-line
          */
         $colors->unknown();
+    }
+
+    public function testCallRejectsInvalidShadeType(): void
+    {
+        $colors = PrimerColors::colors();
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The first argument of "red" must be an integer, "string" given.');
+        /*
+         * @phpstan-ignore-next-line
+         */
+        $colors->red('5');
     }
 
     public function testSetColor(): void

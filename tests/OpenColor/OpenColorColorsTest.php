@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PhpColor\Colors\Tests\OpenColor;
 
+use PhpColor\Color\Palette\ColorPaletteInterface;
 use PhpColor\Colors\OpenColor\OpenColorColors;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -25,7 +26,6 @@ class OpenColorColorsTest extends TestCase
         $colors = OpenColorColors::colors();
         $colorNames = $colors->getNames();
 
-        self::assertIsArray($colorNames);
         self::assertCount(15, $colorNames);
         self::assertContains('white', $colorNames);
         self::assertContains('black', $colorNames);
@@ -38,10 +38,14 @@ class OpenColorColorsTest extends TestCase
         $colors = OpenColorColors::colors();
         $shades = $colors->getShades('gray');
 
-        self::assertIsArray($shades);
         self::assertCount(10, $shades);
         self::assertContains(0, $shades);
         self::assertContains(9, $shades);
+    }
+
+    public function testGetShadesForColorWithoutShades(): void
+    {
+        self::assertSame([], OpenColorColors::colors()->getShades('white'));
     }
 
     public function testCountColors(): void
@@ -60,6 +64,32 @@ class OpenColorColorsTest extends TestCase
         self::assertFalse($colors->has('unknown'));
     }
 
+    public function testPalette(): void
+    {
+        $palette = OpenColorColors::colors()->palette('blue');
+
+        self::assertInstanceOf(ColorPaletteInterface::class, $palette);
+        self::assertSame('#339af0', $palette->get(5)->toHex());
+        self::assertSame(10, $palette->count());
+    }
+
+    public function testPaletteForColorWithoutShades(): void
+    {
+        $palette = OpenColorColors::colors()->palette('white');
+
+        self::assertInstanceOf(ColorPaletteInterface::class, $palette);
+        self::assertSame('#ffffff', $palette->get('white')->toHex());
+        self::assertSame(1, $palette->count());
+    }
+
+    public function testPaletteRejectsUnknownColor(): void
+    {
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The color "unknown" does not exist.');
+
+        OpenColorColors::colors()->palette('unknown');
+    }
+
     public function testGetColor(): void
     {
         $colors = OpenColorColors::colors();
@@ -67,7 +97,6 @@ class OpenColorColorsTest extends TestCase
         self::assertTrue($colors->has('red'));
         self::assertStringStartsWith('#', $colors->get('red'));
 
-        self::assertIsString($colors->red);
         self::assertStringStartsWith('#', $colors->red);
     }
 
@@ -104,11 +133,11 @@ class OpenColorColorsTest extends TestCase
     public function testIterator(): void
     {
         $colors = OpenColorColors::colors();
-        foreach ($colors as $name => $color) {
-            self::assertIsString($name);
-            self::assertTrue(is_array($color) || is_string($color));
-            break;
-        }
+        $iterated = iterator_to_array($colors);
+
+        self::assertSame($colors->getNames(), array_keys($iterated));
+        self::assertSame($colors->get('white'), $iterated['white']);
+        self::assertSame($colors->get('blue', 5), $iterated['blue'][5]);
     }
 
     public function testCallColor(): void
@@ -128,6 +157,17 @@ class OpenColorColorsTest extends TestCase
          * @phpstan-ignore-next-line
          */
         $colors->unknown();
+    }
+
+    public function testCallRejectsInvalidShadeType(): void
+    {
+        $colors = OpenColorColors::colors();
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The first argument of "red" must be an integer, "string" given.');
+        /*
+         * @phpstan-ignore-next-line
+         */
+        $colors->red('5');
     }
 
     public function testSetColor(): void

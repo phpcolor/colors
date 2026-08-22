@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PhpColor\Colors\Tests\Nord;
 
+use PhpColor\Color\Palette\ColorPaletteInterface;
 use PhpColor\Colors\Nord\NordColors;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -65,7 +66,6 @@ class NordColorsTest extends TestCase
 
         self::assertTrue($colors->has('nord10'));
         self::assertStringStartsWith('#', $colors->get('nord10'));
-        self::assertIsString($colors->nord10);
         self::assertStringStartsWith('#', $colors->nord10);
     }
 
@@ -75,6 +75,15 @@ class NordColorsTest extends TestCase
 
         self::assertEquals('#2E3440', $colors->id(0));
         self::assertEquals('#B48EAD', $colors->id(15));
+    }
+
+    public function testPalette(): void
+    {
+        $palette = NordColors::colors()->palette();
+
+        self::assertInstanceOf(ColorPaletteInterface::class, $palette);
+        self::assertSame('#5e81ac', $palette->get('nord10')->toHex());
+        self::assertSame(16, $palette->count());
     }
 
     public function testGetUnknownColor(): void

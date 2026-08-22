@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PhpColor\Colors\Tests\Tailwind;
 
+use PhpColor\Color\Palette\ColorPaletteInterface;
 use PhpColor\Colors\Tailwind\TailwindColors;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -25,7 +26,6 @@ class TailwindColorsTest extends TestCase
         $colors = TailwindColors::colors();
         $colorNames = $colors->getNames();
 
-        self::assertIsArray($colorNames);
         self::assertCount(22, $colorNames);
         self::assertContains('slate', $colorNames);
         self::assertContains('gray', $colorNames);
@@ -36,7 +36,6 @@ class TailwindColorsTest extends TestCase
         $colors = TailwindColors::colors();
         $shades = $colors->getShades('gray');
 
-        self::assertIsArray($shades);
         self::assertCount(11, $shades);
         self::assertContains(50, $shades);
         self::assertContains(900, $shades);
@@ -58,6 +57,23 @@ class TailwindColorsTest extends TestCase
         self::assertFalse($colors->has('unknown'));
     }
 
+    public function testPalette(): void
+    {
+        $palette = TailwindColors::colors()->palette('teal');
+
+        self::assertInstanceOf(ColorPaletteInterface::class, $palette);
+        self::assertSame('#14b8a6', $palette->get(500)->toHex());
+        self::assertSame(11, $palette->count());
+    }
+
+    public function testPaletteRejectsUnknownColor(): void
+    {
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The color "unknown" does not exist.');
+
+        TailwindColors::colors()->palette('unknown');
+    }
+
     public function testGetColor(): void
     {
         $colors = TailwindColors::colors();
@@ -65,7 +81,6 @@ class TailwindColorsTest extends TestCase
         self::assertTrue($colors->has('red'));
         self::assertStringStartsWith('#', $colors->get('red'));
 
-        self::assertIsString($colors->red);
         self::assertStringStartsWith('#', $colors->red);
     }
 
@@ -86,11 +101,10 @@ class TailwindColorsTest extends TestCase
     public function testIterator(): void
     {
         $colors = TailwindColors::colors();
-        foreach ($colors as $name => $color) {
-            self::assertIsString($name);
-            self::assertIsArray($color);
-            break;
-        }
+        $iterated = iterator_to_array($colors);
+
+        self::assertSame($colors->getNames(), array_keys($iterated));
+        self::assertSame($colors->get('teal', 500), $iterated['teal'][500]);
     }
 
     public function testCallColor(): void
@@ -110,6 +124,17 @@ class TailwindColorsTest extends TestCase
          * @phpstan-ignore-next-line
          */
         $colors->unknown();
+    }
+
+    public function testCallRejectsInvalidShadeType(): void
+    {
+        $colors = TailwindColors::colors();
+        self::expectException(\InvalidArgumentException::class);
+        self::expectExceptionMessage('The first argument of "red" must be an integer, "string" given.');
+        /*
+         * @phpstan-ignore-next-line
+         */
+        $colors->red('500');
     }
 
     public function testSetColor(): void

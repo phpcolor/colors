@@ -5,7 +5,13 @@
 ## Installation
 
 ```bash
-composer require phpcolor/pico-colors
+composer require phpcolor/pico-colors:^1.0
+```
+
+The package works standalone. Install `phpcolor/phpcolor` only when using `palette()`:
+
+```bash
+composer require phpcolor/phpcolor
 ```
 
 ## Usage
@@ -20,7 +26,7 @@ $colors = Pico::colors();
 $names = $colors->getNames(); 
 // 'red', 'pink', 'fuchsia', 'purple', 'violet', 'indigo'
 // 'blue', 'azure', 'cyan', 'jade', 'green', 'lime', 'yellow',
-// 'amber', 'pumpkin', 'orange', 'sand', 'gray', 'zinc' 
+// 'amber', 'pumpkin', 'orange', 'sand', 'grey', 'zinc', 'slate'
 ```
 
 ### Color shades
@@ -41,13 +47,27 @@ use PhpColor\Colors\Pico\PicoColors as Pico;
 
 $colors = Pico::colors();
 
-echo $colors->azure;             // #017fc0       
-echo $colors->azure();           // #017fc0
-echo $colors->azure(500)         // #017fc0
+echo $colors->azure;             // #017FC0
+echo $colors->azure();           // #017FC0
+echo $colors->azure(500);        // #017FC0
 
-echo $colors->get('azure');      // #017fc0
-echo $colors->get('azure', 500); // #017fc0
+echo $colors->get('azure');      // #017FC0
+echo $colors->get('azure', 500); // #017FC0
 ```
+
+### PHPColor palette
+
+```php
+use PhpColor\Color\Palette\ColorPaletteInterface;
+use PhpColor\Colors\Pico\PicoColors as Pico;
+
+$palette = Pico::colors()->palette('azure');
+assert($palette instanceof ColorPaletteInterface);
+
+echo $palette->get(500)->toHex(); // #017fc0
+```
+
+Calling `palette()` without `phpcolor/phpcolor` installed throws a `LogicException` with the installation command.
 
 ---
 

@@ -5,7 +5,13 @@
 ## Installation
 
 ```bash
-composer require phpcolor/apple-colors
+composer require phpcolor/apple-colors:^1.0
+```
+
+The package works standalone. Install `phpcolor/phpcolor` only when using `palette()`:
+
+```bash
+composer require phpcolor/phpcolor
 ```
 
 ## Usage
@@ -60,6 +66,20 @@ $colors = Apple::macOS();
 echo $colors->blue;             // #007AFF
 echo $colors->get('indigo');    // #5856D6
 ```
+
+### PHPColor palette
+
+```php
+use PhpColor\Color\Palette\ColorPaletteInterface;
+use PhpColor\Colors\Apple\AppleColors as Apple;
+
+$palette = Apple::iOS()->palette();
+assert($palette instanceof ColorPaletteInterface);
+
+echo $palette->get('blue')->toHex(); // #007aff
+```
+
+Calling `palette()` without `phpcolor/phpcolor` installed throws a `LogicException` with the installation command.
 
 ---
 

@@ -2,6 +2,16 @@
 <p align="center">Repository for color palettes used in web interfaces.</p>
 <img src="colors.svg" alt="Tailwind Colors" width="100%">
 
+## Installation
+
+Install every palette package through the monorepo package:
+
+```bash
+composer require phpcolor/colors:^1.0
+```
+
+Each package also remains available independently.
+
 ## Packages
 
 | Name                                 | Composer install            | Description                                     | 
@@ -15,6 +25,27 @@
 | [Pico](src/Pico/README.md)           | `phpcolor/pico-colors`      | Pico CSS color palettes & scales                 |
 | [Primer](src/Primer/README.md)       | `phpcolor/primer-colors`    | Primer color palettes & scales                   |
 | [Tailwind](src/Tailwind/README.md)   | `phpcolor/tailwind-colors`  | Tailwind CSS color palettes & scales             |
+
+## PHPColor palettes
+
+The packages work standalone and return hexadecimal strings through their existing APIs. The optional `palette()` methods return `PhpColor\Color\Palette\ColorPaletteInterface` objects:
+
+```bash
+composer require phpcolor/phpcolor
+```
+
+```php
+use PhpColor\Colors\Dracula\DraculaColors;
+use PhpColor\Colors\Tailwind\TailwindColors;
+
+$dracula = DraculaColors::colors()->palette();
+$blue = TailwindColors::colors()->palette('blue');
+
+echo $dracula->get('purple')->toHex();
+echo $blue->get(500)->toHex();
+```
+
+`phpcolor/phpcolor` is suggested, not required. Calling `palette()` without it throws a `LogicException` with the installation command.
 
 ## License
 

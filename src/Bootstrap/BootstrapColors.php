@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace PhpColor\Colors\Bootstrap;
 
+use PhpColor\Color\Palette\ColorPalette;
+use PhpColor\Color\Palette\ColorPaletteInterface;
+
 /**
  * @method string blue(int $shade = 500)
  * @method string indigo(int $shade = 500)
@@ -80,6 +83,18 @@ final class BootstrapColors extends \stdClass implements \IteratorAggregate, \Co
         return \in_array($name, $this->getNames(), true);
     }
 
+    public function palette(string $name): ColorPaletteInterface
+    {
+        if (!class_exists(ColorPalette::class)) {
+            throw new \LogicException('The palette() method requires phpcolor/phpcolor. Install it with "composer require phpcolor/phpcolor".');
+        }
+        if (!$this->has($name)) {
+            throw new \InvalidArgumentException(sprintf('The color "%s" does not exist.', $name));
+        }
+
+        return ColorPalette::parse($this->colors[$name]);
+    }
+
     /**
      * @return int<0, max>
      */
@@ -108,14 +123,9 @@ final class BootstrapColors extends \stdClass implements \IteratorAggregate, \Co
             throw new \BadMethodCallException(sprintf('The method "%s" does not exist.', $name));
         }
 
-        if (isset($arguments[0]) && !\is_int($arguments[0])) {
-            throw new \InvalidArgumentException(sprintf('The first argument of "%s" must be an integer, "%s" given.', $name, get_debug_type($arguments[0])));
-        }
-
-        $shade = 500;
-        if (isset($arguments[0])) {
-            assert(\is_int($arguments[0]));
-            $shade = $arguments[0];
+        $shade = $arguments[0] ?? 500;
+        if (!\is_int($shade)) {
+            throw new \InvalidArgumentException(sprintf('The first argument of "%s" must be an integer, "%s" given.', $name, get_debug_type($shade)));
         }
 
         return $this->get($name, $shade);
