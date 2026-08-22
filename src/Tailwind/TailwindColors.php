@@ -117,14 +117,9 @@ final class TailwindColors extends \stdClass implements \IteratorAggregate, \Cou
             throw new \BadMethodCallException(sprintf('The method "%s" does not exist.', $name));
         }
 
-        if (isset($arguments[0]) && !\is_int($arguments[0])) {
-            throw new \InvalidArgumentException(sprintf('The first argument of "%s" must be an integer, "%s" given.', $name, get_debug_type($arguments[0])));
-        }
-
-        $shade = 500;
-        if (isset($arguments[0])) {
-            assert(\is_int($arguments[0]));
-            $shade = $arguments[0];
+        $shade = $arguments[0] ?? 500;
+        if (!\is_int($shade)) {
+            throw new \InvalidArgumentException(sprintf('The first argument of "%s" must be an integer, "%s" given.', $name, get_debug_type($shade)));
         }
 
         return $this->get($name, $shade);
