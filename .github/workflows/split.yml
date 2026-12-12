@@ -28,7 +28,9 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        # splitsh-action unsets the http.extraheader that checkout v4 writes. Checkout v7
+        # stores the token elsewhere and the unset fails, so stay on v4.
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
