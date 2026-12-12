@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: "Git: checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: "PHP: setup 8.3 "
         uses: shivammathur/setup-php@v2
         with:
@@ -28,7 +28,7 @@ jobs:
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
       - name: "Composer: cache restore"
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: "Git: checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: "PHP: setup 8.3"
         uses: shivammathur/setup-php@v2
         with:
@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: "Git: checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: "PHP: setup 8.3"
         uses: shivammathur/setup-php@v2
         with:
@@ -73,7 +73,7 @@ jobs:
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
       - name: "Composer: cache restore"
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
@@ -94,11 +94,13 @@ jobs:
       matrix:
         php-version:
           - '8.3'
+          - '8.4'
           - '8.5'
+          - '8.6'
       fail-fast: false
     steps:
       - name: "Git: Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: "PHP: setup ${{ matrix.php-version }}"
         uses: shivammathur/setup-php@v2
         with:
@@ -111,7 +113,7 @@ jobs:
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
       - name: "Composer: cache restore"
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
